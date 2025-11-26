@@ -52,26 +52,60 @@ class ValueIterationAgent(pacai.agents.mdp.MDPAgent):
         and set self.mdp_state_values.
         """
 
-        # *** Your Code Here ***
+        for state in self.mdp.get_states():
+            self.mdp_state_values[state] = 0.0
+    
+        for i in range(self.iterations):
+            new_values = {}
+            for state in self.mdp.get_states():
+                if self.mdp.is_terminal_state(state):
+                    new_values[state] = 0.0
+                else:
+                    possible_actions = self.mdp.get_possible_actions(state)
+                    if not possible_actions:
+                        new_values[state] = 0.0
+                    else:
+                        max_qvalue = max(
+                            self.get_qvalue(state, game_state, action)
+                            for action in possible_actions
+                        )
+                        new_values[state] = max_qvalue
+
+            self.mdp_state_values = new_values
 
     def get_action(self, state: pacai.core.gamestate.GameState) -> pacai.core.action.Action:
-        mdp_state = self.mdp_state_class(position = state.get_agent_position(), game_state = state)
+        mdp_state = self.mdp_state_class(position = state.get_agent_position(self.agent_index), game_state = state)
         return self.get_policy_action(mdp_state, state)
 
     def get_mdp_state_value(self, mdp_state: pacai.core.mdp.MDPStatePosition, game_state: pacai.core.gamestate.GameState) -> float:
         return self.mdp_state_values.get(mdp_state, 0.0)
 
-    def get_qvalue(self,
-            mdp_state: pacai.core.mdp.MDPStatePosition,
+    def get_qvalue(self, mdp_state: pacai.core.mdp.MDPStatePosition,
             game_state: pacai.core.gamestate.GameState,
-            action: pacai.core.action.Action,
-            ) -> float:
-        # *** Your Code Here ***
-        return 0.0
+            action: pacai.core.action.Action) -> float:
+        
+        total = 0.0
+        for transition in self.mdp.get_transitions(mdp_state, action):
+            total += transition.probability * (transition.reward + self.discount_rate * self.mdp_state_values.get(transition.state, 0.0))
+        return total
 
     def get_policy_action(self, mdp_state: pacai.core.mdp.MDPStatePosition, game_state: pacai.core.gamestate.GameState) -> pacai.core.action.Action:
-        # *** Your Code Here ***
-        return pacai.core.action.STOP
+        legal_actions = self.mdp.get_possible_actions(mdp_state)
+        if not legal_actions:
+            return pacai.core.action.STOP
+        
+        best_actions = [legal_actions[0]]
+        best_qvalue = self.get_qvalue(mdp_state, game_state, legal_actions[0])
+        
+        for action in legal_actions[1:]:
+            qvalue = self.get_qvalue(mdp_state, game_state, action)
+            if qvalue > best_qvalue:
+                best_qvalue = qvalue
+                best_actions = [action]
+            elif qvalue == best_qvalue:
+                best_actions.append(action)
+        
+        return best_actions[0]
 
 class QLearningAgent(pacai.agents.mdp.MDPAgent):
     """

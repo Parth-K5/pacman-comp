@@ -8,9 +8,9 @@ def create_team() -> list[pacai.core.agentinfo.AgentInfo]:
     """
 
     return [
-        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_DUMMY.long),
-        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_DUMMY.long),
-        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_DUMMY.long),
-        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_DUMMY.long),
-        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_DUMMY.long),
+        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_REFLEX.long),
+        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_REFLEX.long),
+        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_MINIMAX.long),
+        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_MINIMAX.long),
+        pacai.core.agentinfo.AgentInfo(name = pacai.util.alias.AGENT_RANDOM.long),
     ]
