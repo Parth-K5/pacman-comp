@@ -18,11 +18,8 @@ def create_team() -> list[pacai.core.agentinfo.AgentInfo]:
 
     agent1_info = pacai.core.agentinfo.AgentInfo(name = f"{__name__}.OffensiveAgent")
     agent2_info = pacai.core.agentinfo.AgentInfo(name = f"{__name__}.DefensiveAgent")
-    agent3_info = pacai.core.agentinfo.AgentInfo(name = f"{__name__}.DefensiveAgent")
-    agent4_info = pacai.core.agentinfo.AgentInfo(name = f"{__name__}.DefensiveAgent")
-    agent5_info = pacai.core.agentinfo.AgentInfo(name = f"{__name__}.OffensiveAgent")
 
-    return [agent1_info, agent2_info, agent3_info, agent4_info, agent5_info]
+    return [agent1_info, agent2_info]
 
 class OffensiveAgent(pacai.agents.greedy.GreedyFeatureAgent):
     """ An offensive agent that tries to eat food on the opponent's side. """
@@ -33,14 +30,15 @@ class OffensiveAgent(pacai.agents.greedy.GreedyFeatureAgent):
 
         self._distances: pacai.search.distance.DistancePreComputer = pacai.search.distance.DistancePreComputer()
         
-        # Balanced strategy matching baseline with slight offensive bias
-        self.weights['score'] = 100.0  
-        self.weights['on_home_side'] = -10.0  
-        self.weights['stopped'] = -100.0  
-        self.weights['reverse'] = -2.0  
-        self.weights['distance_to_food'] = -1.0  
-        self.weights['distance_to_ghost'] = -10.0 
-        self.weights['distance_to_ghost_squared'] = -0.1  
+        self.weights['score'] = 100.0
+        self.weights['carrying_food'] = 50.0
+        self.weights['on_home_side'] = -15.0
+        self.weights['stopped'] = -100.0
+        self.weights['reverse'] = -2.0
+        self.weights['distance_to_food'] = -2.0
+        self.weights['distance_to_ghost'] = 15.0
+        self.weights['distance_to_capsule'] = -5.0
+        self.weights['should_return_home'] = 100.0
 
     def game_start(self, initial_state: pacai.core.gamestate.GameState) -> None:
         self._distances.compute(initial_state.board)
@@ -54,12 +52,11 @@ class DefensiveAgent(pacai.agents.greedy.GreedyFeatureAgent):
 
         self._distances: pacai.search.distance.DistancePreComputer = pacai.search.distance.DistancePreComputer()
         
-        # Match baseline defensive strategy
         self.weights['on_home_side'] = 100.0
-        self.weights['stopped'] = -100.0  
-        self.weights['reverse'] = -2.0  
-        self.weights['num_invaders'] = -1000.0  
-        self.weights['distance_to_invader'] = -10.0  
+        self.weights['stopped'] = -150.0
+        self.weights['reverse'] = -3.0
+        self.weights['num_invaders'] = -2000.0
+        self.weights['distance_to_invader'] = -15.0
 
     def game_start(self, initial_state: pacai.core.gamestate.GameState) -> None:
         self._distances.compute(initial_state.board)
@@ -107,7 +104,7 @@ def _extract_offensive_features(
         features['distance_to_ghost_squared'] = features['distance_to_ghost'] ** 2
     else:
         features['distance_to_ghost'] = 0
-
+    
     return features
 
 def _extract_defensive_features(
